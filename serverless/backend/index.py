@@ -544,6 +544,10 @@ def delete_document(document_id: str) -> None:
         document_id: The ID of the document whose chunks should be deleted.
     """
     index = get_pinecone_index()
+    # Derived summaries must be erased too when a student deletes a document.
+    from serverless.backend.folder_summary import invalidate_document
+
+    invalidate_document(index, document_id)
     prefix = f"{document_id}_"
     own_chunk = re.compile(rf"{re.escape(document_id)}_chunk_\d+")
 
@@ -1304,6 +1308,11 @@ async def diagnostics() -> dict[str, Any]:
     )
 
     return {"ok": all(c["ok"] for c in checks), "checks": checks}
+
+
+from serverless.backend.folder_summary import router as folder_summary_router
+
+app.include_router(folder_summary_router)
 
 
 if __name__ == "__main__":

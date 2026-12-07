@@ -17,6 +17,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useDropzone, type DropEvent } from 'react-dropzone';
 import ReactMarkdown from 'react-markdown';
 import DocumentTree from './components/DocumentTree';
+import FolderSummary from './components/FolderSummary';
 import PasswordGate from './components/PasswordGate';
 import SetupDiagnostics from './components/SetupDiagnostics';
 import SettingsModal, { loadSettings } from './components/SettingsModal';
@@ -139,6 +140,7 @@ export default function Home() {
   const [isResizing, setIsResizing] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [settingsOpen, setSettingsOpen] = useState(false);
+  const [summaryFolder, setSummaryFolder] = useState<string | null>(null);
   const [diagnostics, setDiagnostics] = useState<DiagnosticsResult | null>(null);
   const [settings, setSettings] = useState<ChatSettings>(DEFAULT_SETTINGS);
   const [expandedSources, setExpandedSources] = useState<Set<number>>(new Set());
@@ -738,6 +740,9 @@ export default function Home() {
         )}
 
         {/* Settings Modal */}
+        {summaryFolder !== null && (
+          <FolderSummary key={summaryFolder} folder={summaryFolder} documents={documents} onClose={() => setSummaryFolder(null)} />
+        )}
         <SettingsModal
           key={settingsOpen ? 'open' : 'closed'}
           isOpen={settingsOpen}
@@ -835,6 +840,7 @@ export default function Home() {
               onMove={moveDocuments}
               working={treeWork ?? (isUploading ? 'Uploading…' : null)}
               onWorkingChange={changeTreeWork}
+              onGenerateSummary={setSummaryFolder}
             />
           </div>
 

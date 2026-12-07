@@ -8,6 +8,7 @@ import {
   Folder,
   FolderOpen,
   FolderPlus,
+  BookOpen,
   Pencil,
   Trash2,
   X,
@@ -50,6 +51,8 @@ interface DocumentTreeProps {
   working: string | null;
   /** Starts (with what to show) or ends (null) one of the tree's own changes. */
   onWorkingChange: (working: string | null) => void;
+  /** Opens a summary of all documents in this folder, regardless of the chat selection. */
+  onGenerateSummary: (folder: string) => void;
 }
 
 interface TreeNode {
@@ -181,6 +184,7 @@ export default function DocumentTree({
   onMove,
   working,
   onWorkingChange,
+  onGenerateSummary,
 }: DocumentTreeProps) {
   const [expandedFolders, setExpandedFolders] = useState<Set<string>>(new Set());
   const [editing, setEditing] = useState<Editing | null>(null);
@@ -563,6 +567,20 @@ export default function DocumentTree({
               </>
             )}
           </div>
+          {!isRenaming && (
+            <div className="bg-white pb-2 pr-3" style={{ paddingLeft: `${depth * 1.5 + 2.25}rem` }}>
+              <button
+                onClick={() => onGenerateSummary(node.path)}
+                disabled={busy || folderDocIds.length === 0}
+                className="inline-flex items-center gap-1.5 rounded-lg border border-columbia-200 bg-columbia-50 px-2.5 py-1.5 text-xs font-semibold text-columbia-700 transition-colors hover:bg-columbia-100 focus-visible:outline focus-visible:outline-2 focus-visible:outline-columbia-500 disabled:cursor-not-allowed disabled:opacity-50"
+                title={folderDocIds.length ? 'Generate or open this folder’s summary' : 'Upload or move documents into this folder first'}
+                aria-label={`Generate Summary for ${node.name}`}
+              >
+                <BookOpen className="h-3.5 w-3.5" />
+                Generate Summary
+              </button>
+            </div>
+          )}
           {isExpanded && (
             <div className="divide-y divide-slate-100">
               {editing?.mode === 'create' && editing.parent === node.path && createRow(node.path, depth + 1)}

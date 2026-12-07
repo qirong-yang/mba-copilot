@@ -28,8 +28,8 @@ export default function SetupDiagnostics({ result }: { result: DiagnosticsResult
             ))}
           </ul>
           <p className="mt-2 text-xs text-amber-700">
-            Fix these in your Vercel project&apos;s Environment Variables (or the Pinecone
-            console), then redeploy.
+            Follow the message above for the affected service. In a local preview, restart
+            the local servers after changing settings; on Vercel, rebuild the site.
           </p>
         </div>
       </div>

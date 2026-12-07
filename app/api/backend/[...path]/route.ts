@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { auth } from '@/auth';
 import { backendBase, backendHeaders } from '@/lib/backend';
+import { withUploadStorageCheck } from '@/lib/diagnostics';
 
 export const runtime = 'nodejs';
 export const maxDuration = 300;
@@ -35,7 +36,12 @@ async function forward(
       headers: backendHeaders(request.headers.get('Content-Type') || 'application/json'),
       body,
     });
-    const data = await response.json();
+    let data = await response.json();
+    if (response.ok && method === 'GET' && path === 'diagnostics') {
+      // Only Next handles Blob uploads. In local development it loads its own
+      // settings, including .env.local; the Python process doesn't need those keys.
+      data = withUploadStorageCheck(data, Boolean(process.env.BLOB_STORE_ID || process.env.BLOB_READ_WRITE_TOKEN));
+    }
     return NextResponse.json(data, { status: response.status });
   } catch (error) {
     console.error(`[api/backend] ${method} ${path} failed:`, error);

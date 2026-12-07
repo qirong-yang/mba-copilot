@@ -42,6 +42,8 @@ class FakeIndex:
 
     def list(self, **kwargs: Any) -> Iterator[ListResponse]:
         """Yield each configured page as a real ``ListResponse``, recording the kwargs."""
+        if kwargs.get("namespace"):
+            return
         self.list_calls.append(kwargs)
         for page in self._pages:
             yield ListResponse(vectors=[ListItem(id=vector_id) for vector_id in page])
